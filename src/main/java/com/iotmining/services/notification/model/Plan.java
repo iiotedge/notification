@@ -2,7 +2,6 @@ package com.iotmining.services.notification.model;
 
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Refill;
-import jakarta.persistence.Entity;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -1,0 +1,28 @@
+{
+  "message": {
+    "token": "inst_1:APA91b-tokentokentokentokentokentokentokentokentokentoken",
+    "notification": {
+      "title": "Gate 2",
+      "body": "Tamper: occlusion · value 2.1 / threshold 1.5 · at 14:05"
+    },
+    "data": {
+      "v": "1",
+      "kind": "tamper_event",
+      "deviceId": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+      "cameraName": "Gate 2",
+      "severity": "critical",
+      "eventId": "5e846a7cbfa24ecba47b0be7247e1937",
+      "timestampMs": "1790000000000",
+      "link": "iiotedge://liveplay/0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11?event=5e846a7cbfa24ecba47b0be7247e1937"
+    },
+    "android": {
+      "collapse_key": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11:tamper_event",
+      "priority": "HIGH",
+      "ttl": "3600s",
+      "notification": {
+        "channel_id": "tamper_alerts",
+        "tag": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11:tamper_event"
+      }
+    }
+  }
+}

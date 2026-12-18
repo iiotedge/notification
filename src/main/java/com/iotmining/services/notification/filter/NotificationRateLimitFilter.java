@@ -1,5 +1,6 @@
 package com.iotmining.services.notification.filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iotmining.services.notification.model.Plan;
 import com.iotmining.services.notification.model.Priority;
 import com.iotmining.services.notification.ratelimiter.Bucket4jRateLimiterService;
@@ -23,6 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -33,10 +35,12 @@ import java.util.UUID;
 public class NotificationRateLimitFilter extends OncePerRequestFilter {
 
     private final Bucket4jRateLimiterService rateLimiterService;
+    private final JwtUtil jwtUtil;
 
     private static final String PUBLIC_URI   = "/api/notifications/send";
     private static final String INTERNAL_URI = "/api/notifications/internal/send";
     private static final String EXPECTED_AUDIENCE = "notification-service";
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -59,10 +63,10 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
 
             final Jws<Claims> jws;
             try {
-                jws = JwtUtil.validateToken(authHeader.substring(7));
-            } catch (JwtException e) {
-                log.warn("Invalid internal JWT: {}", e.getMessage());
-                reject(response, HttpStatus.UNAUTHORIZED, "Invalid JWT: " + e.getMessage());
+                jws = jwtUtil.verify(authHeader.substring(7));
+            } catch (JwtException | IllegalArgumentException e) {
+                log.warn("Invalid internal JWT: {}", e.getClass().getSimpleName());
+                reject(response, HttpStatus.UNAUTHORIZED, "Invalid JWT");
                 return;
             }
 
@@ -115,7 +119,7 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
                 );
             } catch (Exception ex) {
                 log.warn("INTERNAL rate limit exceeded for prospect {}: {}", prospectId, ex.getMessage());
-                reject(response, HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded: " + ex.getMessage());
+                reject(response, HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
                 return;
             } finally {
                 MDC.remove("prospectId");
@@ -135,13 +139,13 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
                         .orElse(request.getHeader("authorization"));
                 if (authHeader != null && authHeader.toLowerCase(Locale.ROOT).startsWith("bearer ")) {
                     try {
-                        Jws<Claims> claims = JwtUtil.validateToken(authHeader.substring(7));
+                        Jws<Claims> claims = jwtUtil.validateUserToken(authHeader.substring(7));
                         // FIX 3: Use getPayload() here as well
                         userIdStr = claims.getPayload().get("userId", String.class);
                         log.debug("User ID extracted from JWT: {}", userIdStr);
-                    } catch (JwtException e) {
-                        log.warn("Invalid JWT during user ID extraction: {}", e.getMessage());
-                        reject(response, HttpStatus.UNAUTHORIZED, "Invalid JWT: " + e.getMessage());
+                    } catch (JwtException | IllegalArgumentException e) {
+                        log.warn("Invalid JWT during user ID extraction: {}", e.getClass().getSimpleName());
+                        reject(response, HttpStatus.UNAUTHORIZED, "Invalid JWT");
                         return;
                     }
                 }
@@ -156,7 +160,7 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
             try {
                 userId = UUID.fromString(userIdStr);
             } catch (IllegalArgumentException e) {
-                reject(response, HttpStatus.BAD_REQUEST, "Invalid UUID format for userId: " + userIdStr);
+                reject(response, HttpStatus.BAD_REQUEST, "Invalid UUID format for userId");
                 return;
             }
 
@@ -166,7 +170,7 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
                 );
             } catch (Exception ex) {
                 log.warn("Rate limit exceeded for user {}: {}", userId, ex.getMessage());
-                reject(response, HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded: " + ex.getMessage());
+                reject(response, HttpStatus.TOO_MANY_REQUESTS, "Rate limit exceeded");
                 return;
             }
         } else {
@@ -176,11 +180,12 @@ public class NotificationRateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /** @param message a text of this class, never text from the request; written as JSON {@code {"error": ...}} */
     private void reject(HttpServletResponse response, HttpStatus status, String message) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         try (PrintWriter writer = response.getWriter()) {
-            writer.write("{\"error\": \"" + message + "\"}");
+            writer.write(JSON.writeValueAsString(Map.of("error", message)));
             writer.flush();
         }
         log.info("Request rejected with status {} and message: {}", status.value(), message);

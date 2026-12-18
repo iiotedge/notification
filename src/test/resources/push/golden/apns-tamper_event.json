@@ -1,0 +1,20 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Gate 2",
+      "body": "Tamper: occlusion · value 2.1 / threshold 1.5"
+    },
+    "badge": 3,
+    "sound": "default",
+    "thread-id": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+    "interruption-level": "time-sensitive"
+  },
+  "v": "1",
+  "kind": "tamper_event",
+  "deviceId": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+  "cameraName": "Gate 2",
+  "severity": "critical",
+  "eventId": "5e846a7cbfa24ecba47b0be7247e1937",
+  "timestampMs": "1790000000000",
+  "link": "iiotedge://liveplay/0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11?event=5e846a7cbfa24ecba47b0be7247e1937"
+}

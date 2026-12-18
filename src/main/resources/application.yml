@@ -5,6 +5,19 @@ spring:
     name: IoTMining-Notification-Service
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  http:
+    converters:
+      preferred-json-mapper: jackson2  # the controllers bind com.fasterxml.jackson.databind.JsonNode
+  autoconfigure:
+    exclude:  # exemplars are not used; without this the Prometheus registry adds a bean even while it is off
+      - org.springframework.boot.micrometer.tracing.autoconfigure.prometheus.PrometheusExemplarsAutoConfiguration
+  flyway:
+    enabled: false  # the push module migrates its own tables when it starts
+
+logging:
+  level:  # these write whole requests and query parameters when the root level is lowered
+    org.apache.coyote.http11.Http11InputBuffer: info
+    org.postgresql: info
 
 server:
   port: 8059
@@ -12,10 +25,64 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: ${EUREKA_SERVICE_URL:http://admin:8506@localhost:8761/eureka/}
+      defaultZone: ${EUREKA_SERVICE_URL:http://localhost:8761/eureka/}
     fetch-registry: true
     register-with-eureka: true
   instance:
     prefer-ip-address: true  # Use IP instead of hostname for discovery
     lease-renewal-interval-in-seconds: 10
     lease-expiration-duration-in-seconds: 30
+
+management:
+  health:
+    db:
+      enabled: false  # the database is used by the push module only
+  prometheus:
+    metrics:
+      export:
+        enabled: ${iiotedge.notification.push.metrics-export:false}  # on while push is enabled
+
+iiotedge:
+  notification:
+    push:
+      enabled: ${PUSH_ENABLED:false}
+      dry-run: ${PUSH_DRY_RUN:true}
+      max-age: ${PUSH_MAX_AGE:60s}
+      tamper-max-age: ${PUSH_TAMPER_MAX_AGE:12h}
+      metrics-clients: "${PUSH_METRICS_CLIENTS:127.0.0.0/8,::1,172.16.0.0/12}"  # may read /actuator/info and /actuator/prometheus
+      datasource:
+        url: ${SPRING_DATASOURCE_URL:}
+        username: ${SPRING_DATASOURCE_USERNAME:}
+        password: ${SPRING_DATASOURCE_PASSWORD:}
+      mqtt:
+        url: ${PUSH_MQTT_URL:tcp://localhost:1883}
+        username: ${PUSH_MQTT_USERNAME:}
+        password: ${PUSH_MQTT_PASSWORD:}
+        client-id: ${PUSH_MQTT_CLIENT_ID:notification-push-1}
+        topic-prefix: ${PUSH_MQTT_TOPIC_PREFIX:iiotedge}
+      device-management:
+        url: ${DMS_URL:}
+        token: ${DMS_INTERNAL_TOKEN:}
+      media:
+        url: ${MEDIA_INTERNAL_URL:}
+        snapshot-host: ${PUSH_SNAPSHOT_HOST:}  # the only host an image of an alert may come from; empty: no images
+        token: ${MEDIA_INTERNAL_TOKEN:}
+      apns:
+        key-p8-b64: ${APNS_KEY_P8_B64:}
+        key-id: ${APNS_KEY_ID:}
+        team-id: ${APNS_TEAM_ID:}
+        topic: ${APNS_TOPIC:com.iiotedge.mobile}
+        sandbox-key-p8-b64: ${APNS_SANDBOX_KEY_P8_B64:}  # optional; empty: the production key also signs development builds
+        sandbox-key-id: ${APNS_SANDBOX_KEY_ID:}
+      fcm:
+        service-account-b64: ${FCM_SERVICE_ACCOUNT_B64:}
+        project-id: ${FCM_PROJECT_ID:}
+      gate:
+        tamper: ${PUSH_GATE_TAMPER:10s}
+        ai: ${PUSH_GATE_AI:10s}
+        rule: ${PUSH_GATE_RULE:10s}
+        correlated: ${PUSH_GATE_CORRELATED:10s}
+        motion: ${PUSH_GATE_MOTION:30s}
+        health: ${PUSH_GATE_HEALTH:10m}
+        max-silence: ${PUSH_GATE_MAX_SILENCE:10m}
+        max-per-minute: ${PUSH_GATE_MAX_PER_MINUTE:10}

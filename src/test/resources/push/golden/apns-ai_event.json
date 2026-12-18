@@ -1,0 +1,20 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Gate 2",
+      "body": "Person detected · confidence 92 %"
+    },
+    "badge": 3,
+    "sound": "default",
+    "thread-id": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+    "interruption-level": "time-sensitive"
+  },
+  "v": "1",
+  "kind": "ai_event",
+  "deviceId": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+  "cameraName": "Gate 2",
+  "severity": "high",
+  "eventId": "67a779f0cd822c6eec3e46d1a8db2c22",
+  "timestampMs": "1790000000000",
+  "link": "iiotedge://liveplay/0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11?event=67a779f0cd822c6eec3e46d1a8db2c22"
+}

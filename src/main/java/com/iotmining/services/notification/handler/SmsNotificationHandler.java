@@ -85,7 +85,9 @@ public class SmsNotificationHandler implements NotificationHandler<SmsPayload> {
         // === Replaced System.out.printf with SLF4J logging ===
         log.info("📲 [SMS] Handling notification for User ID: {}, Priority: {}, Retry: {}, Correlation-ID: {}",
                 userId, priority, retry, correlationId);
-        log.debug("➡ SMS details: To: {}, Content: {}", payload.getPhoneNumber(), payload.getContent());
+        // The content can hold a login code and the number identifies a person: length and last digits only.
+        log.debug("➡ SMS details: To: ***{}, Content: {} characters", lastDigits(payload.getPhoneNumber()),
+                payload.getContent() == null ? 0 : payload.getContent().length());
 
         // === ✅ Response ===
         NotificationResponse response = send(request);
@@ -104,6 +106,11 @@ public class SmsNotificationHandler implements NotificationHandler<SmsPayload> {
     @Override
     public Class<SmsPayload> payloadType() {
         return SmsPayload.class;
+    }
+
+    private static String lastDigits(String phoneNumber) {
+        String digits = phoneNumber == null ? "" : phoneNumber.replaceAll("\\D", "");
+        return digits.length() < 6 ? "" : digits.substring(digits.length() - 2);
     }
 }
 
