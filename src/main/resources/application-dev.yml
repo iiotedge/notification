@@ -54,14 +54,6 @@ messaging:
     chat-id: -4631518396
 
 
-firebase:
-  credentials:
-    path: firebase/iotmining-8506-firebase-adminsdk-fbsvc-3ee37e730e.json
-
-#firebase:
-#  credentials:
-#    path: classpath:firebase/serviceAccountKey.json
-
 server:
   port: 8059
 

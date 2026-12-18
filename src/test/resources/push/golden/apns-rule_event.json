@@ -1,0 +1,20 @@
+{
+  "aps": {
+    "alert": {
+      "title": "Gate 2",
+      "body": "Rule: fence · person crossed the line · confidence 88 %"
+    },
+    "badge": 3,
+    "sound": "default",
+    "thread-id": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+    "interruption-level": "time-sensitive"
+  },
+  "v": "1",
+  "kind": "rule_event",
+  "deviceId": "0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11",
+  "cameraName": "Gate 2",
+  "severity": "high",
+  "eventId": "3a6db72ae32f0569103905cbcfdb56c3",
+  "timestampMs": "1790000000000",
+  "link": "iiotedge://liveplay/0b9f6f0e-3a51-4c8e-9d6b-2f1f5f0f7a11?event=3a6db72ae32f0569103905cbcfdb56c3"
+}

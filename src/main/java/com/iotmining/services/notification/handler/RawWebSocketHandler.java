@@ -23,6 +23,12 @@ public class RawWebSocketHandler extends TextWebSocketHandler {
     // sessionId → userId (for cleanup)
     private final Map<String, UUID> sessionIdToUserId = new ConcurrentHashMap<>();
 
+    private final JwtUtil jwtUtil;
+
+    public RawWebSocketHandler(JwtUtil jwtUtil) {
+        this.jwtUtil = jwtUtil;
+    }
+
     public void sendToUser(UUID userId, String message) {
         WebSocketSession session = userSessions.get(userId);
         if (session != null && session.isOpen()) {
@@ -59,14 +65,13 @@ public class RawWebSocketHandler extends TextWebSocketHandler {
         }
 
         try {
-            Jws<Claims> claims = JwtUtil.validateToken(token);
-            Claims body = claims.getBody();
-//            UUID userId = body.get("userId", UUID.class);
-            UUID userId = UUID.fromString(body.get("userId", String.class));
+            Jws<Claims> claims = jwtUtil.validateUserToken(token);
+            Claims body = claims.getPayload();
+            UUID userId = userId(body.get("userId"));
             String username = body.getSubject(); // Optional logging
 
             if (userId == null) {
-                System.err.println("❌ Missing userId claim in token");
+                System.err.println("❌ Token without a usable userId claim, closing session " + session.getId());
                 closeSession(session, CloseStatus.NOT_ACCEPTABLE);
                 return;
             }
@@ -76,9 +81,21 @@ public class RawWebSocketHandler extends TextWebSocketHandler {
 
             System.out.println("🟢 Authenticated user: " + username + " (userId=" + userId + ") sessionId = " + session.getId());
 
-        } catch (JwtException e) {
-            System.err.println("❌ Invalid token, closing session " + session.getId() + ": " + e.getMessage());
+        } catch (JwtException | IllegalArgumentException e) {
+            System.err.println("❌ Invalid token, closing session " + session.getId() + ": " + e.getClass().getSimpleName());
             closeSession(session, CloseStatus.NOT_ACCEPTABLE);
+        }
+    }
+
+    /** @return the user of the token, or {@code null} if the claim is missing or not a UUID */
+    private static UUID userId(Object claim) {
+        if (!(claim instanceof String text)) {
+            return null;
+        }
+        try {
+            return UUID.fromString(text);
+        } catch (IllegalArgumentException e) {
+            return null;
         }
     }
 

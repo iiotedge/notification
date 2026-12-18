@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.iotmining.common.base.notifications.dto.BaseResponse;
 import com.iotmining.common.base.notifications.dto.NotificationResponse;
 import com.iotmining.services.notification.services.dispatcher.NotificationDispatcher;
+import com.iotmining.services.notification.utils.RequestSnippet;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,7 +65,7 @@ public class NotificationController {
             // Log a debug snippet of the incoming request body.
             // This is useful for detailed debugging of request payloads without logging the entire (potentially large or sensitive) body at higher levels.
             log.debug("Request body (Internal ID: {}, first 200 chars): {}",
-                    internalRequestId, requestBody.toString().substring(0, Math.min(requestBody.toString().length(), 200)));
+                    internalRequestId, RequestSnippet.of(requestBody));
 
             // Dispatch the notification request to the NotificationDispatcher service.
             // The dispatcher is responsible for parsing the payload, identifying the notification type,

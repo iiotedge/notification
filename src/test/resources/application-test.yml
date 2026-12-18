@@ -1,0 +1,43 @@
+# Test profile: dummy values only, no external system is contacted.
+spring:
+  cloud:
+    config:
+      enabled: false
+  mail:
+    host: localhost
+    port: 1
+    username: notifications@example.com
+    password: unused
+  data:
+    redis:
+      host: localhost
+      port: 1
+
+kafka:
+  bootstrap-servers: localhost:1
+  consumer:
+    notification-topic: unused
+    group-id: unused
+
+messaging:
+  provider: twilio
+  nexmo:
+    api-key: unused
+    api-secret: unused
+    from: unused
+  twilio:
+    account-sid: unused
+    auth-token: unused
+    phone-number: "+10000000000"
+  telegram:
+    bot-token: unused
+    chat-id: unused
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  tracing:
+    export:
+      enabled: false

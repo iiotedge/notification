@@ -8,6 +8,7 @@ import com.iotmining.common.base.notifications.enums.NotificationType;
 import com.iotmining.common.interfaces.notification.NotificationSender;
 import com.iotmining.common.base.notifications.dto.NotificationResponse;
 import com.iotmining.services.notification.handler.NotificationHandler;
+import com.iotmining.services.notification.utils.RequestSnippet;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -51,7 +52,7 @@ public class NotificationDispatcher {
         if (typeStr == null) {
             // Warn if the critical 'type' field is missing from the request
             log.warn("Dispatch failed: Missing 'type' field in the raw request. Request body snippet: {}",
-                    rawRequest.toPrettyString().substring(0, Math.min(rawRequest.toPrettyString().length(), 200)));
+                    RequestSnippet.of(rawRequest));
             throw new IllegalArgumentException("Missing 'type' field");
         }
         // Debug log confirming the raw type string extracted
